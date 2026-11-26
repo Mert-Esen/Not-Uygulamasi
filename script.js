@@ -1,5 +1,10 @@
 const addBtn = document.getElementById('add')
 
+// Markdown çıktısı ekrana basılmadan önce temizlenir (XSS koruması).
+function render(text) {
+    return DOMPurify.sanitize(marked.parse(text))
+}
+
 const notes = JSON.parse(localStorage.getItem('notes'))
 
 if(notes) {
@@ -28,7 +33,7 @@ function addNewNote(text = '') {
     const textArea = note.querySelector('textarea')
 
     textArea.value = text
-    main.innerHTML = marked(text)
+    main.innerHTML = render(text)
 
     deleteBtn.addEventListener('click', () => {
         note.remove()
@@ -44,7 +49,7 @@ function addNewNote(text = '') {
     textArea.addEventListener('input', (e) => {
         const { value } = e.target
 
-        main.innerHTML = marked(value)
+        main.innerHTML = render(value)
 
         updateLS()
     })
